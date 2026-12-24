@@ -16,7 +16,7 @@ private struct Badge: View {
                         .overlay(Circle().stroke(.black, lineWidth:1))
                 }
             }
-            .accessibilityLabel(unread ? "SkyPhone, unread update" : "SkyPhone")
+            .accessibilityLabel(unread ? String(localized: "SkyPhone, unread update") : String(localized: "SkyPhone"))
     }
 }
 
@@ -43,7 +43,7 @@ private struct NoteBadge: View {
         Image(systemName:symbol)
             .font(.caption2)
             .foregroundStyle(tint)
-            .accessibilityLabel(note.kind == .help ? "SkyPhone needs help" : "SkyPhone reply")
+            .accessibilityLabel(note.kind == .help ? String(localized: "SkyPhone needs help") : String(localized: "SkyPhone reply"))
     }
 }
 
@@ -64,7 +64,7 @@ private struct NoteBadge: View {
                     } else if let note = context.state.feedbackNote, note.needsAlert {
                         NotePreview(note:note)
                     } else {
-                        Text(context.state.sharingActive ? "Sharing screen and microphone" : context.state.title)
+                        Text(context.state.sharingActive ? String(localized: "Sharing screen and microphone") : context.state.title)
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
@@ -86,7 +86,7 @@ private struct NoteBadge: View {
                                 .frame(width:44,height:44)
                                 .contentShape(Rectangle())
                         }
-                        .accessibilityLabel("Read full reply")
+                        .accessibilityLabel(String(localized: "Read full reply"))
                     }
                 }
                 DynamicIslandExpandedRegion(.center) {
@@ -121,7 +121,7 @@ private struct NoteBadge: View {
                     } else if let note = context.state.feedbackNote, note.needsAlert {
                         NoteBadge(note:note)
                     } else if context.state.sharingActive {
-                        Image(systemName:"mic.fill").foregroundStyle(.cyan).accessibilityLabel("Listening")
+                        Image(systemName:"mic.fill").foregroundStyle(.cyan).accessibilityLabel(String(localized: "Listening"))
                     } else if context.state.phase == .ready {
                         Image(systemName:"ellipsis")
                     } else {

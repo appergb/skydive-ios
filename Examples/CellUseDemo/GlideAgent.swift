@@ -53,7 +53,7 @@ actor GlideAgent: PhoneAgent {
     func nextAction(for observation: PhoneObservation) async throws -> PhoneDecision {
         do {
             guard observation.acceptedInputCount < 3 else {
-                await update("Three actions reached. Check the result.")
+                await update(String(localized: "Three actions reached. Check the result."))
                 return PhoneDecision(observation: observation, action: .finish)
             }
             let prompt = """
@@ -91,11 +91,13 @@ actor GlideAgent: PhoneAgent {
                   let json = parts.first?["text"] as? String else { throw Failure.invalid }
             let action = try JSONDecoder().decode(Reply.self, from: Data(json.utf8)).validated()
             history.append(json)
-            await update(action == .finish ? "Model stopped. Check the result." : "Requested " + action.kind)
+            await update(action == .finish
+                ? String(localized: "Model stopped. Check the result.")
+                : String(localized: "Requested \(action.kind)"))
             return PhoneDecision(observation: observation, action: action)
         } catch {
-            if case Failure.http(let code) = error { await update("API error \(code). Check key and billing.") }
-            else { await update("Vision stopped. Check the connection or try a simpler task.") }
+            if case Failure.http(let code) = error { await update(String(localized: "API error \(code). Check key and billing.")) }
+            else { await update(String(localized: "Vision stopped. Check the connection or try a simpler task.")) }
             throw error
         }
     }

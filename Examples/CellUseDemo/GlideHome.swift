@@ -175,39 +175,45 @@ struct GlideHome: View {
         return canStart ? "Ready to dive?" : "Connect this iPhone"
     }
     private var subtitle: String {
-        if reconnect != nil { return "Keep your iPhone upright while SkyPhone connects." }
+        if reconnect != nil { return String(localized: "Keep your iPhone upright while SkyPhone connects.") }
         if showVPNWarning { return model.vpnRecoveryHint }
         if resumingSetup { return recovery.guidance }
         if let issue = live.issue { return issue.hint }
         if live.active { return live.quietInput || live.paused ? live.message : live.note?.text ?? live.message }
         if account.busy {
-            if account.code.isEmpty { return "Finish signing in with OpenAI." }
-            return copied ? "Paste the code on OpenAI’s page and approve. Tap Done to return." : "Copy the code and open OpenAI in one tap."
+            if account.code.isEmpty { return String(localized: "Finish signing in with OpenAI.") }
+            return copied
+                ? String(localized: "Paste the code on OpenAI’s page and approve. Tap Done to return.")
+                : String(localized: "Copy the code and open OpenAI in one tap.")
         }
         if !account.signedIn {
-            return canStart ? "Choose the account you want to use with SkyPhone." : "Sign in to check your Skydive access."
+            return canStart
+                ? String(localized: "Choose the account you want to use with SkyPhone.")
+                : String(localized: "Sign in to check your Skydive access.")
         }
-        if connectedBeforeSetup { return "Set up phone control to start using voice commands." }
-        if account.checkingAccess || needsInitialCheck { return "Your screen and microphone are off." }
+        if connectedBeforeSetup { return String(localized: "Set up phone control to start using voice commands.") }
+        if account.checkingAccess || needsInitialCheck { return String(localized: "Your screen and microphone are off.") }
         if account.skydiveAccessDenied {
             switch account.denialCheck {
-            case .unavailable: return "Skydive isn’t available for this account right now. Switch accounts or check again later."
-            case .unknown: return account.accessFailure?.hint ?? "Couldn’t verify Skydive access. Check your connection and try again."
-            case .saveFailed: return "Couldn’t save the access check. Unlock your iPhone and try again."
-            default: return "ChatGPT declined this session (HTTP 403). Check Skydive access again or switch accounts."
+            case .unavailable: return String(localized: "Skydive isn’t available for this account right now. Switch accounts or check again later.")
+            case .unknown: return account.accessFailure?.hint ?? String(localized: "Couldn’t verify Skydive access. Check your connection and try again.")
+            case .saveFailed: return String(localized: "Couldn’t save the access check. Unlock your iPhone and try again.")
+            default: return String(localized: "ChatGPT declined this session (HTTP 403). Check Skydive access again or switch accounts.")
             }
         }
         if account.availability == .unavailable {
-            return "Skydive isn’t available for this ChatGPT account right now. Switch accounts or check again later."
+            return String(localized: "Skydive isn’t available for this ChatGPT account right now. Switch accounts or check again later.")
         }
         if account.needsAccessDecision, let failure = account.accessFailure { return failure.hint }
         if account.requiresAccessRecheck {
-            return "ChatGPT refused the session (HTTP 403). Try a network where ChatGPT works, then check access again."
+            return String(localized: "ChatGPT refused the session (HTTP 403). Try a network where ChatGPT works, then check access again.")
         }
         if account.needsAccessDecision {
-            return "Check your connection and try again. If you continue, SkyPhone will verify access when you start a session."
+            return String(localized: "Check your connection and try again. If you continue, SkyPhone will verify access when you start a session.")
         }
-        return canStart ? "ChatGPT can hear you and see your screen during a session." : "Set up screen sharing and touch control."
+        return canStart
+            ? String(localized: "ChatGPT can hear you and see your screen during a session.")
+            : String(localized: "Set up screen sharing and touch control.")
     }
     private var showsReply: Bool {
         live.active && live.note != nil && live.issue == nil && !live.quietInput && !live.paused
@@ -542,7 +548,7 @@ struct GlideHome: View {
                         .zIndex(1)
                         .padding(.vertical,showsReply ? replySpacing : 0)
                 }
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(showsReply ? .headline : .system(size:30,weight:.bold))
                     .tracking(showsReply ? 0 : -0.9)
                     .frame(maxWidth:showsReply ? 320 : nil,alignment:showsReply ? .leading : .center)
@@ -607,7 +613,7 @@ struct GlideHome: View {
                     ProgressView().padding(.top,16)
                 }
                 if !live.active && !account.busy && reconnect == nil {
-                    if !problem.isEmpty { Text(problem).foregroundStyle(.red).padding(.top,16) }
+                    if !problem.isEmpty { Text(LocalizedStringKey(problem)).foregroundStyle(.red).padding(.top,16) }
                     else if showVPNWarning {
                         VPNRecoveryActions(model:model, showCheckAgain: !prioritizeVPNCheck) {
                             model.clearVPNWarning()
@@ -649,7 +655,7 @@ struct GlideHome: View {
                             } else if reconnect == nil && !account.busy && !account.needsAccessDecision && account.signedIn && canStart {
                                 Image(systemName:"waveform").font(.title3.weight(.semibold))
                             }
-                            Text(primaryTitle).font(.headline)
+                            Text(LocalizedStringKey(primaryTitle)).font(.headline)
                         }
                         .foregroundStyle(.white)
                         .padding(.horizontal,20).padding(.vertical,15)
@@ -731,7 +737,7 @@ struct GlideHome: View {
             withAnimation(reduceMotion ? nil : .spring(duration:0.3,bounce:0.18)) {
                 showAccessConfirmation = true
             }
-            AccessibilityNotification.Announcement("Skydive access confirmed").post()
+            AccessibilityNotification.Announcement(String(localized: "Skydive access confirmed")).post()
             do { try await Task.sleep(for:.seconds(2)) } catch { return }
             withAnimation(reduceMotion ? nil : .easeOut(duration:0.25)) {
                 showAccessConfirmation = false
@@ -956,7 +962,7 @@ private struct SkydiveSettings: View {
         var id: String { rawValue }
     }
 
-    private func settingLabel(_ title: String, icon: String, color: Color, disclosure: Bool = false) -> some View {
+    private func settingLabel(_ title: LocalizedStringKey, icon: String, color: Color, disclosure: Bool = false) -> some View {
         HStack(spacing: 14) {
             Image(systemName: icon)
                 .font(.system(size: 17, weight: .semibold))
@@ -1153,8 +1159,8 @@ private struct RunDetails: View {
     @State private var confirmDelete = false
 
     private func label(_ index: Int) -> String {
-        let stamp = history[index].startedAt?.formatted(date:.abbreviated,time:.standard) ?? "Earlier run"
-        return index == 0 ? "Latest · " + stamp : stamp
+        let stamp = history[index].startedAt?.formatted(date:.abbreviated,time:.standard) ?? String(localized: "Earlier run")
+        return index == 0 ? String(localized: "Latest · \(stamp)") : stamp
     }
     @Environment(\.dismiss) private var dismiss
     @State private var failed = false
@@ -1168,9 +1174,9 @@ private struct RunDetails: View {
                             ForEach(usage.windows.indices,id:\.self) { i in
                                 let window = usage.windows[i]
                                 VStack(alignment:.leading,spacing:5) {
-                                    LabeledContent(window.label,value:window.remaining + " left")
+                                    LabeledContent(window.label,value:String(localized: "\(window.remaining) left"))
                                     ProgressView(value:100-window.used_percent,total:100)
-                                    Text("Resets " + Date(timeIntervalSince1970:Double(window.reset_at)).formatted(date:.abbreviated,time:.shortened))
+                                    Text("Resets \(Date(timeIntervalSince1970:Double(window.reset_at)).formatted(date:.abbreviated,time:.shortened))")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }
@@ -1191,10 +1197,10 @@ private struct RunDetails: View {
                         if let last = helps.last {
                             let resumed = run.actions.contains { $0.atMs > last.atMs && $0.result == .accepted }
                             LabeledContent("Help shown",value:String(helps.count))
-                            LabeledContent("Input after last Help",value:resumed ? "Yes" : "None")
+                            LabeledContent("Input after last Help",value:resumed ? String(localized: "Yes") : String(localized: "None"))
                         }
                         if let last = run.performance?.lastInputMs {
-                            LabeledContent("Time after last input",value:String(format:"%.1f s",Double(max(0,run.durationMs-last))/1000))
+                            LabeledContent("Time after last input",value:String(format:String(localized: "%.1f s"),Double(max(0,run.durationMs-last))/1000))
                         }
                         if let timeouts = run.performance?.navigationTimeouts {
                             LabeledContent("Screen update timeouts",value:String(timeouts))
@@ -1202,12 +1208,12 @@ private struct RunDetails: View {
                     }
 
                     Section {
-                        LabeledContent("Time sharing",value:"\(run.sharingMs/1000) s")
+                        LabeledContent("Time sharing",value:String(localized: "\(run.sharingMs/1000) s"))
                         if let changes = run.usageChange, !changes.isEmpty {
                             ForEach(changes.indices,id:\.self) { i in
                                 let change = changes[i]
-                                let label = change.seconds == 604800 ? "Weekly" : "\(change.seconds/3600) hour"
-                                LabeledContent(label,value:change.points == 0 ? "No visible change" : String(format:"%.2f%% used",change.points))
+                                let label = change.seconds == 604800 ? String(localized: "Weekly") : String(localized: "\(change.seconds/3600) hour")
+                                LabeledContent(label,value:change.points == 0 ? String(localized: "No visible change") : String(format:String(localized: "%.2f%% used"),change.points))
                             }
                         } else if measuring && selected == 0 { Text("Checking account change…").foregroundStyle(.secondary) }
                         else { Text("No comparable usage readings yet.").foregroundStyle(.secondary) }
@@ -1217,26 +1223,26 @@ private struct RunDetails: View {
                     if let perf = run.performance {
                         Section {
                             if let span = perf.inputSpanMs {
-                                LabeledContent("First to last input",value:String(format:"%.2f s",Double(span)/1000))
+                                LabeledContent("First to last input",value:String(format:String(localized: "%.2f s"),Double(span)/1000))
                             }
                             if let frames = perf.navigationFrames, frames > 0 {
-                                LabeledContent("Screen update after navigation",value:"\((perf.navigationDelayMs ?? 0)/frames) ms avg")
+                                LabeledContent("Screen update after navigation",value:String(localized: "\((perf.navigationDelayMs ?? 0)/frames) ms avg"))
                             }
                             if let packets = perf.audioPackets {
                                 LabeledContent("Audio packets sent",value:String(packets))
                                 LabeledContent("Video packets sent",value:String(perf.videoPackets ?? 0))
                                 if let signal = perf.signalDetected {
-                                    LabeledContent("WebRTC signal",value:signal ? "Detected" : "Silent")
+                                    LabeledContent("WebRTC signal",value:signal ? String(localized: "Detected") : String(localized: "Silent"))
                                 }
                                 if let signal = perf.microphoneSignal {
-                                    LabeledContent("Microphone signal",value:signal ? "Detected" : "Silent")
+                                    LabeledContent("Microphone signal",value:signal ? String(localized: "Detected") : String(localized: "Silent"))
                                 }
                                 if let count = perf.audioRestarts {
                                     LabeledContent("Microphone retries",value:String(count))
                                 }
                             }
                             if let taps = perf.tapFrames, taps > 0 {
-                                LabeledContent("Screen update after tap",value:"\((perf.tapDelayMs ?? 0)/taps) ms avg")
+                                LabeledContent("Screen update after tap",value:String(localized: "\((perf.tapDelayMs ?? 0)/taps) ms avg"))
                             }
                             if let moving = perf.movingFrames {
                                 LabeledContent("Moving frames held back",value:String(moving))
@@ -1246,32 +1252,32 @@ private struct RunDetails: View {
                             }
                             LabeledContent("Stale commands blocked",value:String(run.actions.filter { $0.result == .oldView }.count))
                             LabeledContent("Command batches",value:String(perf.batches))
-                            LabeledContent("Waiting for frames",value:"\(perf.frameWaitMs) ms")
-                            LabeledContent("Wait commands",value:String(format:"%.2f s",Double(perf.sleepMs)/1000))
-                            LabeledContent("Average frame processing",value:"\(perf.renderMs/max(1,perf.rendered)) ms")
+                            LabeledContent("Waiting for frames",value:String(localized: "\(perf.frameWaitMs) ms"))
+                            LabeledContent("Wait commands",value:String(format:String(localized: "%.2f s"),Double(perf.sleepMs)/1000))
+                            LabeledContent("Average frame processing",value:String(localized: "\(perf.renderMs/max(1,perf.rendered)) ms"))
                             LabeledContent("Duplicate frames skipped",value:String(perf.skipped))
                         } header: { Text("Performance") }
                         footer: { Text("Frame processing includes resizing and duplicate checks. Input timing excludes startup and the final voice reply.") }
                     }
                     Section("Session") {
-                        LabeledContent("End reason",value:run.end?.rawValue ?? "Incomplete report")
+                        LabeledContent("End reason",value:run.end?.title ?? String(localized: "Incomplete report"))
                         if let code = run.serviceCode {
                             LabeledContent("Service error",value:code)
                             if let matched = run.errorReferencesLastReply {
-                                LabeledContent("Error references last reply",value:matched ? "Yes" : "No")
+                                LabeledContent("Error references last reply",value:matched ? String(localized: "Yes") : String(localized: "No"))
                             }
                             if let ms = run.errorAfterReplyMs {
-                                LabeledContent(ms < 0 ? "Error before reply" : "Error after reply",value:"\(abs(ms)) ms")
+                                LabeledContent(ms < 0 ? "Error before reply" : "Error after reply",value:String(localized: "\(abs(ms)) ms"))
                             }
-                            if let ms = run.errorQueueMs { LabeledContent("Error queued",value:"\(ms) ms") }
+                            if let ms = run.errorQueueMs { LabeledContent("Error queued",value:String(localized: "\(ms) ms")) }
                         }
-                        LabeledContent("Duration",value:"\(run.durationMs/1000) s")
-                        if let ms = run.phoneSetupMs { LabeledContent("Phone setup",value:"\(ms) ms") }
-                        if let ms = run.firstSoundMs { LabeledContent("Start to first sound",value:"\(ms) ms") }
-                        if let ms = run.connectionMs { LabeledContent("Live connection",value:"\(ms) ms") }
+                        LabeledContent("Duration",value:String(localized: "\(run.durationMs/1000) s"))
+                        if let ms = run.phoneSetupMs { LabeledContent("Phone setup",value:String(localized: "\(ms) ms")) }
+                        if let ms = run.firstSoundMs { LabeledContent("Start to first sound",value:String(localized: "\(ms) ms")) }
+                        if let ms = run.connectionMs { LabeledContent("Live connection",value:String(localized: "\(ms) ms")) }
                         LabeledContent("Audio interruptions",value:String(run.interruptions))
                         LabeledContent("Screen frames per second",value:String(format:"%.1f",run.fps))
-                        LabeledContent("Average frame age",value:"\(run.meanFrameAgeMs) ms")
+                        LabeledContent("Average frame age",value:String(localized: "\(run.meanFrameAgeMs) ms"))
                         LabeledContent("Control stalls",value:String(run.stalls))
                     }
                     Section("Timeline · newest first") {
@@ -1316,14 +1322,14 @@ private struct RunEventRow: View {
     var body: some View {
         VStack(alignment:.leading,spacing:4) {
             HStack {
-                Text(action.notice?.rawValue.capitalized ?? action.kind.rawValue.capitalized)
+                Text(action.notice?.label ?? action.kind.label)
                     .font(.subheadline.weight(.medium))
-                if let scroll = action.scroll { Text(scroll.rawValue).font(.caption) }
+                if let scroll = action.scroll { Text(scroll.label).font(.caption) }
                 Spacer()
-                Text(String(format:"%.2f s",Double(action.atMs)/1000)).monospacedDigit()
+                Text(String(format:String(localized: "%.2f s"),Double(action.atMs)/1000)).monospacedDigit()
             }
             if action.notice == nil {
-                Text("\(action.result.rawValue) · \(action.durationMs) ms")
+                Text("\(action.result.label) · \(action.durationMs) ms")
                 if let link = action.link { Text(link.label) }
                 if let pickup = action.pickupMs, let service = action.serviceMs {
                     Text("Pickup \(pickup) ms · App service \(service) ms")
@@ -1389,7 +1395,7 @@ private struct PhoneTapCheck: View {
                             .background(.background, in: RoundedRectangle(cornerRadius: 16))
                     }
                     if !status.isEmpty {
-                        Text(status).accessibilityIdentifier("settings.tapResult")
+                        Text(LocalizedStringKey(status)).accessibilityIdentifier("settings.tapResult")
                     }
                 }
                 .padding(24)

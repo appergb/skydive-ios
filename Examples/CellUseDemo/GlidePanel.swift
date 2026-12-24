@@ -8,6 +8,11 @@ struct GlidePanel: View {
     @State private var key = ""
     @State private var confirm = false
     @FocusState private var editing: Bool
+    private static let samples: [(label: String, command: String)] = [
+        (String(localized: "Scroll down"), "scroll down"),
+        (String(localized: "Tap General"), "tap General"),
+        (String(localized: "Type Hello"), "type Hello")
+    ]
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Picker("Control mode", selection: $vision) {
@@ -24,8 +29,8 @@ struct GlidePanel: View {
                 Text("Up to 3 actions. Each step sends your command and a full screenshot to OpenAI. API charges apply. Use only non-sensitive test screens. Taps can miss.")
             } else {
                 HStack {
-                    ForEach(["Scroll down", "Tap General", "Type Hello"], id: \.self) { sample in
-                        Button(sample) { command = sample }.buttonStyle(.bordered).controlSize(.small)
+                    ForEach(Self.samples, id: \.command) { sample in
+                        Button(sample.label) { command = sample.command }.buttonStyle(.bordered).controlSize(.small)
                     }
                 }
                 Text("Dictate Scroll up or down, Tap followed by a unique visible label, or Type followed by text. Type accepts up to 32 printable ASCII characters. SkyPhone keeps screen images on this phone in Local mode.")

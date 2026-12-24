@@ -15,7 +15,7 @@ struct SequencePanel: View {
             ForEach(model.sequence.actions, id: \.step) { action in
                 HStack {
                     Image(systemName: action.commandAccepted ? "checkmark.circle.fill" : "circle")
-                    Text("Tap \(action.step): \(action.commandAccepted ? "accepted" : action.commandAttempted ? "attempted" : "not attempted")")
+                    Text("Tap \(action.step): \(action.commandAccepted ? String(localized: "accepted") : action.commandAttempted ? String(localized: "attempted") : String(localized: "not attempted"))")
                     if let seconds = action.commandBackgroundSeconds {
                         Text("\(seconds, specifier: "%.2f") s").monospacedDigit()
                     }

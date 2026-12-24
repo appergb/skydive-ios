@@ -5,6 +5,23 @@ struct GlideReport: Codable, Sendable {
     enum End: String, Codable {
         case stopped, setupInterrupted, connectionFailed, phoneDisconnected, channelClosed
         case serviceEnded, serviceError, confirmation, safetyBlocked, hangup, invalidEvent, replyFailed
+
+        var title: String {
+            switch self {
+            case .stopped: String(localized: "Stopped")
+            case .setupInterrupted: String(localized: "Setup interrupted")
+            case .connectionFailed: String(localized: "Connection failed")
+            case .phoneDisconnected: String(localized: "Phone disconnected")
+            case .channelClosed: String(localized: "Channel closed")
+            case .serviceEnded: String(localized: "Service ended")
+            case .serviceError: String(localized: "Service error")
+            case .confirmation: String(localized: "Confirmation required")
+            case .safetyBlocked: String(localized: "Blocked for safety")
+            case .hangup: String(localized: "Hangup")
+            case .invalidEvent: String(localized: "Invalid event")
+            case .replyFailed: String(localized: "Reply failed")
+            }
+        }
     }
     // Never send raw service payloads, descriptions or identifiers to analytics.
     enum ServiceCode: String {
@@ -17,13 +34,15 @@ struct GlideReport: Codable, Sendable {
             let reason: String
             switch self {
             case .rate_limit_exceeded, .rate_limit_error:
-                reason = "ChatGPT is rate limiting this session."
+                reason = String(localized: "ChatGPT is rate limiting this session.")
             case .usage_limit_reached, .insufficient_quota:
-                reason = "ChatGPT reported a usage limit."
+                reason = String(localized: "ChatGPT reported a usage limit.")
             default:
-                return "The service returned an error. Check the last action before starting again."
+                return String(localized: "The service returned an error. Check the last action before starting again.")
             }
-            return reason + (afterAction ? " Check the last action before trying again later." : " Try again later.")
+            return reason + " " + (afterAction
+                ? String(localized: "Check the last action before trying again later.")
+                : String(localized: "Try again later."))
         }
     }
     enum Kind: String, Codable {
@@ -33,11 +52,54 @@ struct GlideReport: Codable, Sendable {
             guard let command, command.hasPrefix("computer.") else { self = .unknown; return }
             self = Kind(rawValue:String(command.dropFirst(9))) ?? .unknown
         }
+        var label: String {
+            switch self {
+            case .launch: String(localized: "Launch")
+            case .shortcut: String(localized: "Shortcut")
+            case .home: String(localized: "Home")
+            case .move: String(localized: "Move")
+            case .click: String(localized: "Click")
+            case .drag: String(localized: "Drag")
+            case .hold: String(localized: "Hold")
+            case .scroll: String(localized: "Scroll")
+            case .hotkey: String(localized: "Hotkey")
+            case .press: String(localized: "Press")
+            case .text: String(localized: "Text")
+            case .release: String(localized: "Release")
+            case .wait: String(localized: "Wait")
+            case .sleep: String(localized: "Sleep")
+            case .inspect: String(localized: "Inspect")
+            case .confirm: String(localized: "Confirm")
+            case .hangup: String(localized: "Hangup")
+            case .feedback: String(localized: "Feedback")
+            case .unknown: String(localized: "Unknown")
+            }
+        }
     }
     enum Result: String, Codable {
         case accepted, processed, ended, paused, oldView, frameTimeout, noVisibleChange, screenChanged, safetyCheck
         case controlChanged, unreadable
         case inputUnavailable, invalidAction, unsupported, deliveryFailed, contextChanged
+        var label: String {
+            switch self {
+            case .accepted: String(localized: "Accepted")
+            case .processed: String(localized: "Processed")
+            case .ended: String(localized: "Ended")
+            case .paused: String(localized: "Paused")
+            case .oldView: String(localized: "Old view")
+            case .frameTimeout: String(localized: "Frame timeout")
+            case .noVisibleChange: String(localized: "No visible change")
+            case .screenChanged: String(localized: "Screen changed")
+            case .safetyCheck: String(localized: "Safety check")
+            case .controlChanged: String(localized: "Control changed")
+            case .unreadable: String(localized: "Unreadable")
+            case .inputUnavailable: String(localized: "Input unavailable")
+            case .invalidAction: String(localized: "Invalid action")
+            case .unsupported: String(localized: "Unsupported")
+            case .deliveryFailed: String(localized: "Delivery failed")
+            case .contextChanged: String(localized: "Context changed")
+            }
+        }
     }
     enum LinkPath: String, Codable {
         var blocksRepeat: Bool { self == .serviceUnavailable || self == .launchRejected || self == .appNotMatched }
@@ -48,24 +110,48 @@ struct GlideReport: Codable, Sendable {
         case foregroundUniversal, backgroundUniversal
         var label: String {
             switch self {
-            case .alarmShortcut: "Alarm shortcut"
-            case .paired: "Paired launch accepted"
-            case .serviceUnavailable: "App service unavailable"
-            case .launchRejected: "App service declined or couldn’t confirm the launch"
-            case .launchTimeout: "App service timed out"
-            case .launchExpired: "Launch request expired"
-            case .appNotMatched: "No unique installed app matched the name"
-            case .foreground: "Foreground · registered link"
-            case .background: "Background · registered link"
-            case .foregroundUnknown: "Foreground · unrecognized link"
-            case .backgroundUnknown: "Background · unrecognized link"
-            case .foregroundUniversal: "Foreground · universal link fallback"
-            case .backgroundUniversal: "Background · universal link fallback"
+            case .alarmShortcut: String(localized: "Alarm shortcut")
+            case .paired: String(localized: "Paired launch accepted")
+            case .serviceUnavailable: String(localized: "App service unavailable")
+            case .launchRejected: String(localized: "App service declined or couldn’t confirm the launch")
+            case .launchTimeout: String(localized: "App service timed out")
+            case .launchExpired: String(localized: "Launch request expired")
+            case .appNotMatched: String(localized: "No unique installed app matched the name")
+            case .foreground: String(localized: "Foreground · registered link")
+            case .background: String(localized: "Background · registered link")
+            case .foregroundUnknown: String(localized: "Foreground · unrecognized link")
+            case .backgroundUnknown: String(localized: "Background · unrecognized link")
+            case .foregroundUniversal: String(localized: "Foreground · universal link fallback")
+            case .backgroundUniversal: String(localized: "Background · universal link fallback")
             }
         }
     }
-    enum Scroll: String, Codable { case fineUp, fineDown, normalUp, normalDown, largeUp, largeDown, horizontal }
-    enum Notice: String, Codable { case help, progress, done, reply, cleared }
+    enum Scroll: String, Codable {
+        case fineUp, fineDown, normalUp, normalDown, largeUp, largeDown, horizontal
+        var label: String {
+            switch self {
+            case .fineUp: String(localized: "Fine up")
+            case .fineDown: String(localized: "Fine down")
+            case .normalUp: String(localized: "Normal up")
+            case .normalDown: String(localized: "Normal down")
+            case .largeUp: String(localized: "Large up")
+            case .largeDown: String(localized: "Large down")
+            case .horizontal: String(localized: "Horizontal")
+            }
+        }
+    }
+    enum Notice: String, Codable {
+        case help, progress, done, reply, cleared
+        var label: String {
+            switch self {
+            case .help: String(localized: "Help")
+            case .progress: String(localized: "Progress")
+            case .done: String(localized: "Done")
+            case .reply: String(localized: "Reply")
+            case .cleared: String(localized: "Cleared")
+            }
+        }
+    }
     struct Action: Codable {
         let atMs: Int
         let durationMs: Int

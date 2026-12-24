@@ -12,9 +12,9 @@ struct AccountUsage: Decodable {
 
         var label: String {
             let seconds = limit_window_seconds
-            if seconds == 604800 { return "Weekly" }
-            if seconds % 3600 == 0 { return "\(seconds/3600) hour" }
-            return "\(seconds/60) min"
+            if seconds == 604800 { return String(localized: "Weekly") }
+            if seconds % 3600 == 0 { return String(localized: "\(seconds/3600) hour") }
+            return String(localized: "\(seconds/60) min")
         }
         var remaining: String { (1-used_percent/100).formatted(.percent.precision(.fractionLength(0...2))) }
     }

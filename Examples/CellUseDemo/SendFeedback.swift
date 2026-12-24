@@ -73,7 +73,7 @@ struct SendFeedback: View {
                 }
                 .disabled(report.isEmpty)
                 if let error {
-                    Text(error).foregroundStyle(.secondary)
+                    Text(LocalizedStringKey(error)).foregroundStyle(.secondary)
                 }
             }
         }

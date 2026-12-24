@@ -3,12 +3,13 @@ import Security
 
 struct GlideError: LocalizedError {
     let message: String
-    init(_ message: String) { self.message = message }
+    init(_ message: String.LocalizationValue) { self.message = String(localized: message) }
+    init(localized message: String) { self.message = message }
     var errorDescription: String? { message }
 }
 
 struct SkydiveAccessDenied: LocalizedError {
-    var errorDescription: String? { "ChatGPT declined this session (HTTP 403). Check access again or switch accounts." }
+    var errorDescription: String? { String(localized: "ChatGPT declined this session (HTTP 403). Check access again or switch accounts.") }
 }
 
 struct GlideSession: Codable {
@@ -44,15 +45,15 @@ enum SkydiveAvailability: String {
 
         var hint: String {
             switch self {
-            case .timeout: "The access check timed out. Check your connection and try again."
-            case .offline: "You’re offline. Reconnect to the internet and check access again."
-            case .network: "Couldn’t reach ChatGPT. Check your connection and try again."
-            case .unauthorized: "ChatGPT didn’t accept this sign-in. Sign out and sign back in."
-            case .forbidden: "ChatGPT refused the access check (HTTP 403). Check again later."
-            case .forbiddenHTML, .html, .redirect: "The access check returned a web page or redirect. Try a network where ChatGPT works and check again."
-            case .rateLimited: "Too many access checks. Wait a few minutes before trying again."
-            case .server: "ChatGPT had a server error. Check access again in a few minutes."
-            case .badRequest, .notFound, .conflict, .unprocessable, .otherHTTP, .malformed, .invalidResponse: "ChatGPT returned an unexpected response. Try again later."
+            case .timeout: String(localized: "The access check timed out. Check your connection and try again.")
+            case .offline: String(localized: "You’re offline. Reconnect to the internet and check access again.")
+            case .network: String(localized: "Couldn’t reach ChatGPT. Check your connection and try again.")
+            case .unauthorized: String(localized: "ChatGPT didn’t accept this sign-in. Sign out and sign back in.")
+            case .forbidden: String(localized: "ChatGPT refused the access check (HTTP 403). Check again later.")
+            case .forbiddenHTML, .html, .redirect: String(localized: "The access check returned a web page or redirect. Try a network where ChatGPT works and check again.")
+            case .rateLimited: String(localized: "Too many access checks. Wait a few minutes before trying again.")
+            case .server: String(localized: "ChatGPT had a server error. Check access again in a few minutes.")
+            case .badRequest, .notFound, .conflict, .unprocessable, .otherHTTP, .malformed, .invalidResponse: String(localized: "ChatGPT returned an unexpected response. Try again later.")
             }
         }
     }

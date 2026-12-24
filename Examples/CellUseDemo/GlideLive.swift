@@ -347,7 +347,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
         guard paused else { return }
         if needsUnmute {
             do { try AVAudioApplication.shared.setInputMuted(false) }
-            catch { message = "Couldn’t unmute SkyPhone."; return }
+            catch { message = String(localized: "Couldn’t unmute SkyPhone."); return }
         }
         resume(model)
     }
@@ -394,14 +394,14 @@ private final class Events: NSObject, RTCDataChannelDelegate {
         pause()
         issue = .muted
         needsUnmute = true
-        message = "SkyPhone’s microphone is muted."
+        message = String(localized: "SkyPhone’s microphone is muted.")
     }
 
     private func monitorAudio() {
         audioMonitor?.cancel()
         audioReady = false
         quietInput = false
-        message = "Starting the microphone…"
+        message = String(localized: "Starting the microphone…")
         guard let pc = peer else { return }
         audioMonitor = Task {
             var health = AudioHealth(now:ProcessInfo.processInfo.systemUptime)
@@ -436,24 +436,24 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                         audioReady = true
                         if note == nil { activity.update(.sharing) }
                         quietInput = false
-                        message = "What would you like to do?"
+                        message = String(localized: "What would you like to do?")
                     }
                 case .quiet:
                     if !quietInput {
                         audioReady = false
                         quietInput = true
-                        message = "Try Voice Memos with SkyPhone closed. If that’s silent too, restart your iPhone."
+                        message = String(localized: "Try Voice Memos with SkyPhone closed. If that’s silent too, restart your iPhone.")
                     }
                 case .noVideo:
                     connection.stage = .videoStream
-                    stop("Your screen wasn’t sending. Start a new session to retry.", .connectionFailed)
+                    stop(String(localized: "Your screen wasn’t sending. Start a new session to retry."), .connectionFailed)
                     return
                 case .restart:
                     audioReady = false
                     quietInput = false
                     speech.finish()
                     diagnostics.restartedAudio()
-                    message = "Reconnecting the microphone…"
+                    message = String(localized: "Reconnecting the microphone…")
                     microphone?.isEnabled = false
                     capture?.stopCapture()
                     do {
@@ -495,7 +495,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
 
     private func audioFailed() {
         connection.stage = .audioStream
-        stop("The microphone stopped sending audio. Start a new session to retry.", .connectionFailed)
+        stop(String(localized: "The microphone stopped sending audio. Start a new session to retry."), .connectionFailed)
     }
 
     private func clearObservation() {
@@ -527,7 +527,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
         clearNotes()
         issue = nil
         activity.update(.paused)
-        message = "Your screen and microphone are off."
+        message = String(localized: "Your screen and microphone are off.")
     }
 
     func background(_ value: Bool) {
@@ -537,7 +537,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
         activity.setBackgrounded(value)
         guard connected else {
             if awaitingPicker { return }
-            if value { stop("Connection interrupted. Tap Start sharing again and keep SkyPhone open.", .setupInterrupted) }
+            if value { stop(String(localized: "Connection interrupted. Tap Start sharing again and keep SkyPhone open."), .setupInterrupted) }
             return
         }
         transition = UUID()
@@ -550,7 +550,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
         }
     }
 
-    func stop(_ reason: String = "Session ended.", _ end: GlideReport.End = .stopped, allowCellularRestart: Bool = false) {
+    func stop(_ reason: String = String(localized: "Session ended."), _ end: GlideReport.End = .stopped, allowCellularRestart: Bool = false) {
         guard active else { return }
         awaitingPicker = false
         displayCapture?.close()
@@ -622,11 +622,11 @@ private final class Events: NSObject, RTCDataChannelDelegate {
         guard !active, model.readyToStream, let session = model.session,
               let geometry = model.latestFrame?.glideGeometry else {
             SkyPhoneAnalytics.gate(.blocked, reason:.screenUnavailable)
-            message = "SkyPhone couldn’t read your screen."; return
+            message = String(localized: "SkyPhone couldn’t read your screen."); return
         }
         prepareNotifications()
         inputLease = CallInputLease()
-        active = true; message = "Keep SkyPhone open until you’re connected."; device = session
+        active = true; message = String(localized: "Keep SkyPhone open until you’re connected."); device = session
         frameModel = model
         origin = ProcessInfo.processInfo.systemUptime
         recordedFirstPhoneAction = false
@@ -698,7 +698,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                         self.frameGate.signal()
                     }, fail: { [weak self] in
                         guard let self, self.generation == id else { return }
-                        self.stop("Sharing ended. Dismiss the panel, then tap Start sharing to try again.", .setupInterrupted)
+                        self.stop(String(localized: "Sharing ended. Dismiss the panel, then tap Start sharing to try again."), .setupInterrupted)
                     })
                     awaitingPicker = false
                     guard !model.backgrounded, UIApplication.shared.applicationState == .active else { throw CancellationError() }
@@ -710,11 +710,11 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                 guard generation == id else { return }
                 trace.record(error)
                 if awaitingPicker {
-                    stop("Screen sharing unavailable. Dismiss the panel and tap Start sharing to try again.", .setupInterrupted)
+                    stop(String(localized: "Screen sharing unavailable. Dismiss the panel and tap Start sharing to try again."), .setupInterrupted)
                 } else if trace.answerTimedOut {
-                    stop("ChatGPT took too long to respond. Your pairing is saved. Tap Start sharing to try again.", failure)
+                    stop(String(localized: "ChatGPT took too long to respond. Your pairing is saved. Tap Start sharing to try again."), failure)
                 } else if ChatGPTReachability.isNetworkFailure(error) {
-                    stop("Couldn’t reach ChatGPT. Check your connection. SkyPhone’s local VPN may replace another VPN. Try a network where ChatGPT works without one.", failure)
+                    stop(String(localized: "Couldn’t reach ChatGPT. Check your connection. SkyPhone’s local VPN may replace another VPN. Try a network where ChatGPT works without one."), failure)
                 } else { stop(error.localizedDescription, failure) }
             }
         }
@@ -797,7 +797,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
             self.diagnostics.sentReply(id:id,at:ProcessInfo.processInfo.systemUptime)
             return true
         }, failed: { [weak self] in
-            self?.stop("Could not acknowledge command.", .replyFailed)
+            self?.stop(String(localized: "Could not acknowledge command."), .replyFailed)
         })
         diagnostics.connected()
         connected = true
@@ -877,7 +877,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                                  leftApp == model.backgrounded && (frame == nil || frame.map(valid) == false))
                 switch state {
                 case .disconnected:
-                    stop(data.readyState == .open ? "Phone control disconnected." : "Live channel closed.",
+                    stop(data.readyState == .open ? String(localized: "Phone control disconnected.") : String(localized: "Live channel closed."),
                          data.readyState == .open ? .phoneDisconnected : .channelClosed)
                     return
                 case .paused:
@@ -962,7 +962,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
             try await receive(bytes.data,model,arrival:bytes.arrival)
         }
         try Task.checkCancellation()
-        stop("Channel closed.", .channelClosed)
+        stop(String(localized: "Channel closed."), .channelClosed)
     }
 
     private func receiveFastFeedback(_ feedback: FastFeedback, arrival: Double) {
@@ -1060,7 +1060,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                 return
             }
             failure = .serviceError
-            throw GlideError(diagnostics.lastServiceCode.message(afterAction:recordedFirstPhoneAction))
+            throw GlideError(localized: diagnostics.lastServiceCode.message(afterAction:recordedFirstPhoneAction))
         case "session.created":
             callRecovery.accepted = true; return
         case "session.closed":
@@ -1129,7 +1129,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                 throw GlideError("Stopped for a request requiring confirmation.") }
             if kind == "computer.hangup" {
                 diagnostics.record(actionKind,.ended,since:began)
-                stop("Voice assistant ended the call.", .hangup); return
+                stop(String(localized: "Voice assistant ended the call."), .hangup); return
             }
             var linkPath: GlideReport.LinkPath?
             var pickupMs: Int?
@@ -1324,7 +1324,7 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                 }
                 if (navigated || tapped) && streaming {
                     if note == nil {
-                        display(SessionNote(.progress,verticalScroll ? "Scrolling…" : "Checking the screen…"))
+                        display(SessionNote(.progress,verticalScroll ? String(localized: "Scrolling…") : String(localized: "Checking the screen…")))
                     }
                     let sentAt = lastAction
                     confirmedAction = nil
@@ -1394,12 +1394,12 @@ private final class Events: NSObject, RTCDataChannelDelegate {
                     switch issue {
                     case .unsupported,
                          .invalidAction where actionKind != .click:
-                        if launch == nil { display(SessionNote(.help,"I can’t perform that action on this iPhone.")) }
+                        if launch == nil { display(SessionNote(.help,String(localized: "I can’t perform that action on this iPhone."))) }
                     case .invalidAction, .inputUnavailable, .frameTimeout, .screenChanged, .noVisibleChange,
                          .deliveryFailed where launch == nil:
                         if note?.kind == .progress { display(nil) }
                         if recovery.missed(at:ProcessInfo.processInfo.systemUptime) {
-                            display(SessionNote(.help,"Check the last action on your phone before continuing."))
+                            display(SessionNote(.help,String(localized: "Check the last action on your phone before continuing.")))
                         }
                     default: break
                     }

@@ -19,12 +19,12 @@ enum DiscoveryIssue: String, Error {
 
     var guidance: String {
         switch self {
-        case .vpnDisconnected: "The local connection was interrupted. Try again to reconnect SkyPhone."
-        case .localNetworkDenied: "Allow Local Network for SkyPhone in Settings, then return and try again."
-        case .verificationRejected: "Your iPhone rejected the saved pairing. Pair again in Developer Mode."
-        case .verificationFailed: "SkyPhone found your iPhone but couldn’t verify the connection. Keep it unlocked with Wi-Fi on and try again."
-        case .browserStopped: "Device discovery stopped. Keep SkyPhone open and try again to restart discovery."
-        case .noResponse: "Your paired iPhone didn’t respond to discovery. Check Wi-Fi and Developer Mode, then try again. If you removed SkyPhone in Developer Mode, pair again."
+        case .vpnDisconnected: String(localized: "The local connection was interrupted. Try again to reconnect SkyPhone.")
+        case .localNetworkDenied: String(localized: "Allow Local Network for SkyPhone in Settings, then return and try again.")
+        case .verificationRejected: String(localized: "Your iPhone rejected the saved pairing. Pair again in Developer Mode.")
+        case .verificationFailed: String(localized: "SkyPhone found your iPhone but couldn’t verify the connection. Keep it unlocked with Wi-Fi on and try again.")
+        case .browserStopped: String(localized: "Device discovery stopped. Keep SkyPhone open and try again to restart discovery.")
+        case .noResponse: String(localized: "Your paired iPhone didn’t respond to discovery. Check Wi-Fi and Developer Mode, then try again. If you removed SkyPhone in Developer Mode, pair again.")
         }
     }
 }
@@ -37,14 +37,18 @@ enum PhoneCheck: String {
     case touch = "Waiting for touch controls"
     case controls = "Checking screen layout and controls"
 
+    var title: String {
+        String(localized: String.LocalizationValue(rawValue))
+    }
+
     var recovery: String {
         switch self {
         case .discovery, .connection:
-            "Keep Wi-Fi on, check Local Network access in Settings and make sure SkyPhone’s VPN is connected."
+            String(localized: "Keep Wi-Fi on, check Local Network access in Settings and make sure SkyPhone’s VPN is connected.")
         case .firstFrame, .freshFrame:
-            "Unlock your iPhone and keep SkyPhone open. If the screen still doesn’t update, restart your iPhone."
+            String(localized: "Unlock your iPhone and keep SkyPhone open. If the screen still doesn’t update, restart your iPhone.")
         case .touch, .controls:
-            "Unlock your iPhone and check that Developer Mode is on. If controls still don’t respond, restart your iPhone."
+            String(localized: "Unlock your iPhone and check that Developer Mode is on. If controls still don’t respond, restart your iPhone.")
         }
     }
 }
@@ -100,34 +104,34 @@ enum PreparationStep: UInt8 {
 
     var activity: String {
         switch self {
-        case .connecting: "Connecting to your iPhone"
-        case .checking: "Checking the developer image"
-        case .download: "Downloading the developer image"
-        case .verify: "Verifying the download"
-        case .identifiers: "Reading device information"
-        case .signing: "Requesting Apple’s signature"
-        case .transfer: "Installing the signed image"
-        case .confirm: "Confirming installation"
-        case .controls: "Checking screen and touch controls"
+        case .connecting: String(localized: "Connecting to your iPhone")
+        case .checking: String(localized: "Checking the developer image")
+        case .download: String(localized: "Downloading the developer image")
+        case .verify: String(localized: "Verifying the download")
+        case .identifiers: String(localized: "Reading device information")
+        case .signing: String(localized: "Requesting Apple’s signature")
+        case .transfer: String(localized: "Installing the signed image")
+        case .confirm: String(localized: "Confirming installation")
+        case .controls: String(localized: "Checking screen and touch controls")
         }
     }
 
     var recovery: String {
         switch self {
         case .connecting:
-            "Keep Wi-Fi on and this iPhone unlocked. Allow Local Network access for SkyPhone in Settings, then retry."
+            String(localized: "Keep Wi-Fi on and this iPhone unlocked. Allow Local Network access for SkyPhone in Settings, then retry.")
         case .checking, .identifiers:
-            "Keep this iPhone unlocked with Wi-Fi on. Check that Developer Mode is still on, then retry."
+            String(localized: "Keep this iPhone unlocked with Wi-Fi on. Check that Developer Mode is still on, then retry.")
         case .download:
-            "SkyPhone couldn’t download all the files. Try another Wi-Fi network or a hotspot."
+            String(localized: "SkyPhone couldn’t download all the files. Try another Wi-Fi network or a hotspot.")
         case .verify:
-            "SkyPhone couldn’t verify the files and stopped before installation. Try another network or check for a SkyPhone update."
+            String(localized: "SkyPhone couldn’t verify the files and stopped before installation. Try another network or check for a SkyPhone update.")
         case .signing:
-            "SkyPhone couldn’t get a signature from Apple. Try another network or retry later."
+            String(localized: "SkyPhone couldn’t get a signature from Apple. Try another network or retry later.")
         case .transfer, .confirm:
-            "Keep this iPhone unlocked and SkyPhone open. Retry to check whether the image installed before downloading again."
+            String(localized: "Keep this iPhone unlocked and SkyPhone open. Retry to check whether the image installed before downloading again.")
         case .controls:
-            "Keep this iPhone unlocked and retry. If controls still don’t respond, restart your iPhone and try again."
+            String(localized: "Keep this iPhone unlocked and retry. If controls still don’t respond, restart your iPhone and try again.")
         }
     }
 }

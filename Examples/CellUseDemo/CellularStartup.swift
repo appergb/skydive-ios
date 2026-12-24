@@ -82,7 +82,7 @@ struct CellularStartupView: View {
                         Text(ready
                              ? "Turn off Airplane Mode or turn Cellular Data back on. Wait for a data connection, then tap Start sharing."
                              : "In Control Center, turn on Airplane Mode and keep Wi-Fi off. Come back and tap Retry connection while still offline.")
-                        if !message.isEmpty { Text(message).font(.callout).foregroundStyle(.secondary) }
+                        if !message.isEmpty { Text(LocalizedStringKey(message)).font(.callout).foregroundStyle(.secondary) }
                         Spacer(minLength:16)
                         Text(ready
                              ? "Starting a session shares your microphone and entire screen, including visible notifications, with OpenAI."

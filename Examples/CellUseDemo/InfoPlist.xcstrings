@@ -1,0 +1,36 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SkyPhone 的 AI 功能使用视频资源库进行实时屏幕共享。屏幕共享不会使用你的摄像头。你可以拒绝摄像头访问权限。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在实时会话期间与 OpenAI 共享你的声音。"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SkyPhone 使用本地网络查找并配对这台 iPhone，以便你通过语音控制它。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -32,7 +32,7 @@ struct MicrophoneCheck: View {
     var body: some View {
         VStack(spacing:24) {
             Image(systemName:running ? "waveform" : "mic").font(.system(size:52)).foregroundStyle(.blue)
-            Text(result).font(.title3.weight(.medium)).multilineTextAlignment(.center)
+            Text(LocalizedStringKey(result)).font(.title3.weight(.medium)).multilineTextAlignment(.center)
             ProgressView(value:min(1,peak * 8)).accessibilityLabel("Peak microphone level")
             Button(muted ? "Unmute and test" : running ? "Stop test" : "Test microphone") {
                 if muted {
@@ -90,7 +90,7 @@ struct MicrophoneCheck: View {
             if Task.isCancelled { result = "Test stopped." }
             else if !received { result = "The microphone didn’t start." }
             else { result = peak > 3.0/32768 ? "Sound detected" : "The iPhone returned silence." }
-        } catch { result = "Couldn’t start the mic. \(error.localizedDescription)" }
+        } catch { result = String(localized: "Couldn’t start the mic. \(error.localizedDescription)") }
     }
 
     nonisolated private static func meter(_ sink: AsyncStream<Float>.Continuation) -> AVAudioNodeTapBlock {

@@ -92,8 +92,8 @@ final class ProbeModel {
 
     var vpnRecoveryHint: String {
         possibleVPNConflict
-            ? "ChatGPT stopped responding after SkyPhone connected. Try another network, or disconnect SkyPhone and reconnect your usual VPN in its app."
-            : "Couldn’t reach ChatGPT. Check your network. If you need another VPN, disconnect SkyPhone and reconnect your VPN in its app."
+            ? String(localized: "ChatGPT stopped responding after SkyPhone connected. Try another network, or disconnect SkyPhone and reconnect your usual VPN in its app.")
+            : String(localized: "Couldn’t reach ChatGPT. Check your network. If you need another VPN, disconnect SkyPhone and reconnect your VPN in its app.")
     }
 
     func clearVPNWarning() {
@@ -297,7 +297,7 @@ final class ProbeModel {
         if selectedPoint == nil { return "Capture Calculator at 0, then select the center of 7 in its image." }
         if sequenceGate.active { return "Armed. Open Calculator at 0 now and leave it untouched for 15 seconds." }
         if sequenceGate.stage == .complete { return "Inspect both result images and confirm whether you observed 0, then 7, then 77." }
-        if sequenceGate.stage == .stopped { return "Sequence stopped: \(sequenceGate.stopReason ?? "unknown"). Reconnect to try again." }
+        if sequenceGate.stage == .stopped { return String(localized: "Sequence stopped: \(sequenceGate.stopReason ?? String(localized: "unknown")). Reconnect to try again.") }
         if extendedRun { return "This quick test uses normal Connect. Stop, retry discovery, then Connect." }
         if !hasSession || evidence.ended { return "Target saved. Reconnect with normal Connect, then arm two taps." }
         if !inputReady { return "Waiting for input readiness." }
@@ -579,7 +579,7 @@ final class ProbeModel {
         advertising = false
         pairing = true
         evidence.stage(.pairing, generation: evidence.generation)
-        message = "Open this iPhone’s Settings → Privacy & Security → Developer Mode and select \(pairingHostName)."
+        message = String(localized: "Open this iPhone’s Settings → Privacy & Security → Developer Mode and select \(pairingHostName).")
         let generation = evidence.generation
         if !discoveryOnly {
             pairingWork.start(journey: journey, granted: { [weak self] in

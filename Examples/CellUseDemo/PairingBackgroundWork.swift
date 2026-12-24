@@ -80,8 +80,8 @@ final class PairingBackgroundWork {
             journey?.record(.execution(.fallback))
             return
         }
-        let request = BGContinuedProcessingTaskRequest(identifier: id, title: "Pairing with SkyPhone",
-                                                        subtitle: "Starting pairing")
+        let request = BGContinuedProcessingTaskRequest(identifier: id, title: String(localized: "Pairing with SkyPhone"),
+                                                        subtitle: String(localized: "Starting pairing"))
         request.strategy = .fail
         Task { [weak self] in
             guard self?.identifier == id else { return }
@@ -104,18 +104,18 @@ final class PairingBackgroundWork {
         if next == .awaitingApproval, UIApplication.shared.applicationState == .inactive { prepareForSettings() }
         guard let task else { return }
         let status = Self.status(next)
-        task.updateTitle("Pairing with SkyPhone", subtitle: status.1)
+        task.updateTitle(String(localized: "Pairing with SkyPhone"), subtitle: status.1)
         // Progress never moves backwards.
         task.progress.completedUnitCount = max(task.progress.completedUnitCount, status.0 * Self.unitsPerPhase)
     }
 
     private static func status(_ phase: PairingAttempt.Phase) -> (Int64, String) {
         switch phase {
-        case .starting: (1, "Starting pairing")
-        case .awaitingApproval: (2, "Open Developer Mode in Settings")
-        case .peerConnected: (3, "Complete pairing in Settings")
-        case .saving: (4, "Saving pairing")
-        case .saved, .ready: (5, "Pairing saved")
+        case .starting: (1, String(localized: "Starting pairing"))
+        case .awaitingApproval: (2, String(localized: "Open Developer Mode in Settings"))
+        case .peerConnected: (3, String(localized: "Complete pairing in Settings"))
+        case .saving: (4, String(localized: "Saving pairing"))
+        case .saved, .ready: (5, String(localized: "Pairing saved"))
         }
     }
 

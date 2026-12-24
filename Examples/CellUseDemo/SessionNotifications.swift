@@ -115,7 +115,7 @@ struct SessionNotifications: View {
                     }
                 ))
                 Button("Send test notification") { request(test:true) }
-                if !message.isEmpty { Text(message).font(.subheadline) }
+                if !message.isEmpty { Text(LocalizedStringKey(message)).font(.subheadline) }
             } footer: {
                 Text("Only the latest reply or help request stays in Notification Center. It clears when you return to SkyPhone or the session ends. Previews may appear on your Lock Screen. Turn this off for Live Activity alerts only.")
             }
@@ -191,8 +191,8 @@ struct SessionNotifications: View {
                 guard test else { enabled = true; return }
                 let content = UNMutableNotificationContent()
                 content.interruptionLevel = .timeSensitive
-                content.title = "SkyPhone"
-                content.body = "Your test notification arrived."
+                content.title = String(localized: "SkyPhone")
+                content.body = String(localized: "Your test notification arrived.")
                 content.sound = .default
                 center.removeDeliveredNotifications(withIdentifiers:[Self.testNotificationID])
                 try await center.add(UNNotificationRequest(

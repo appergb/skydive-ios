@@ -25,9 +25,9 @@ enum PhoneSetupRecovery: String {
     var guidance: String {
         switch self {
         case .none: ""
-        case .vpn: "SkyPhone needs a local connection for phone control. Resume setup to review the VPN request."
-        case .verification: "SkyPhone found this iPhone but couldn’t verify the connection. Keep it unlocked with Wi-Fi on and reconnect using your saved pairing."
-        case .pairAgain: "This iPhone rejected the saved pairing. Pair again in Developer Mode."
+        case .vpn: String(localized: "SkyPhone needs a local connection for phone control. Resume setup to review the VPN request.")
+        case .verification: String(localized: "SkyPhone found this iPhone but couldn’t verify the connection. Keep it unlocked with Wi-Fi on and reconnect using your saved pairing.")
+        case .pairAgain: String(localized: "This iPhone rejected the saved pairing. Pair again in Developer Mode.")
         }
     }
 }
@@ -59,12 +59,12 @@ struct PhoneSetup: View {
 
         var message: String {
             switch self {
-            case .checking: "Checking the local network…"
-            case .visibleLocally: "SkyPhone is visible on the local network. Check Developer Mode in Settings."
-            case .unavailable: "SkyPhone couldn’t start discovery. Check Wi-Fi and Local Network access before retrying."
-            case .notVisible: "SkyPhone couldn’t find its pairing service. Check Wi-Fi and Local Network access before retrying."
-            case .denied: "Local Network access is blocked. Open SkyPhone settings, turn on Local Network, then return and try again."
-            case .stopped: "Discovery stopped. If Developer Mode is still missing, try again."
+            case .checking: String(localized: "Checking the local network…")
+            case .visibleLocally: String(localized: "SkyPhone is visible on the local network. Check Developer Mode in Settings.")
+            case .unavailable: String(localized: "SkyPhone couldn’t start discovery. Check Wi-Fi and Local Network access before retrying.")
+            case .notVisible: String(localized: "SkyPhone couldn’t find its pairing service. Check Wi-Fi and Local Network access before retrying.")
+            case .denied: String(localized: "Local Network access is blocked. Open SkyPhone settings, turn on Local Network, then return and try again.")
+            case .stopped: String(localized: "Discovery stopped. If Developer Mode is still missing, try again.")
             }
         }
     }
@@ -128,7 +128,7 @@ struct PhoneSetup: View {
     private var compactHeader: Bool { pairingStep || showingMode }
     private var deviceName: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
     private var appName: String { Bundle.main.object(forInfoDictionaryKey:"CFBundleDisplayName") as? String ?? "SkyPhone" }
-    private var title: String {
+    private var title: LocalizedStringKey {
         switch stage {
         case .welcome:
             if modeDisabled { "Turn on Developer Mode" }
@@ -148,13 +148,15 @@ struct PhoneSetup: View {
         case .failed: missingImage == nil ? "Let’s try again" : (preparationStep == nil ? "Prepare phone control" : "Preparation stopped")
         }
     }
-    private var modeDetail: String { "\(appName) needs this to control your \(deviceName)." }
-    private var detail: String? {
+    private var modeDetail: LocalizedStringKey { "\(appName) needs this to control your \(deviceName)." }
+    private var detail: LocalizedStringKey? {
         switch stage {
         case .welcome:
             if modeDisabled { return modeDetail }
-            if recovery == .pairAgain { return recovery.guidance }
-            return returning ? "SkyPhone will use your saved pairing. Keep your iPhone unlocked and Wi-Fi on." : "SkyPhone needs a local connection to see your screen and tap for you. You choose when to share with OpenAI."
+            if recovery == .pairAgain { return LocalizedStringKey(recovery.guidance) }
+            return returning
+                ? "SkyPhone will use your saved pairing. Keep your iPhone unlocked and Wi-Fi on."
+                : "SkyPhone needs a local connection to see your screen and tap for you. You choose when to share with OpenAI."
         case .reveal:
             return discoveryStatus == .denied ? "SkyPhone needs access to find this iPhone." : modeDetail
         case .preparingPairing: return nil
@@ -166,10 +168,14 @@ struct PhoneSetup: View {
         case .expired: return "Keep this \(deviceName) unlocked. Tap Retry pairing, then return to Settings → Privacy & Security → Developer Mode."
         case .choose: return "Choose only the iPhone you’re holding."
         case .finding:
-            if let phoneCheck { return phoneCheck.rawValue + "… Keep SkyPhone open and your iPhone unlocked." }
-            return preparingImage ? (preparationStep?.activity ?? "Connecting to your iPhone") + "… Keep this screen open and your iPhone unlocked." : "Keep Wi-Fi on. SkyPhone is checking the screen and touch controls."
+            if let phoneCheck { return "\(phoneCheck.title)… Keep SkyPhone open and your iPhone unlocked." }
+            if preparingImage {
+                let activity = preparationStep?.activity ?? String(localized: "Connecting to your iPhone")
+                return "\(activity)… Keep this screen open and your iPhone unlocked."
+            }
+            return "Keep Wi-Fi on. SkyPhone is checking the screen and touch controls."
         case .ready: return "Your iPhone is connected. Screen sharing with OpenAI starts only when you start a live session."
-        case .failed: return issue
+        case .failed: return LocalizedStringKey(issue)
         }
     }
     private var symbol: String {
@@ -226,9 +232,9 @@ struct PhoneSetup: View {
                         Text(detail).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
                     }
                 }.multilineTextAlignment(.center)
-                if busy && stage != .reveal && !(stage == .pairing && model.advertising) { ProgressView().accessibilityLabel(title) }
+                if busy && stage != .reveal && !(stage == .pairing && model.advertising) { ProgressView().accessibilityLabel(Text(title)) }
                 if stage == .failed, let reference = journey.supportID {
-                    Text("Support reference " + reference).font(.footnote).foregroundStyle(.secondary)
+                    Text("Support reference \(reference)").font(.footnote).foregroundStyle(.secondary)
                 }
                 if model.chatGPTUnreachable && !busy && stage != .welcome {
                     VStack(spacing: 6) {
@@ -484,7 +490,7 @@ struct PhoneSetup: View {
                         HStack {
                             if discoveryStatus == .checking { ProgressView().controlSize(.small) }
                             Text(discoveryFailed && wifi.path == .unavailable
-                                 ? "Join a network in Settings → Wi-Fi, then return to SkyPhone."
+                                 ? String(localized: "Join a network in Settings → Wi-Fi, then return to SkyPhone.")
                                  : discoveryStatus.message)
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
@@ -537,7 +543,7 @@ struct PhoneSetup: View {
         reveal()
     }
 
-    private func item(_ icon:String,_ name:String,_ body:String) -> some View {
+    private func item(_ icon:String,_ name:LocalizedStringKey,_ body:LocalizedStringKey) -> some View {
         HStack(alignment:.top,spacing:12) {
             Image(systemName:icon).font(.title3).foregroundStyle(.blue).frame(width:26)
             VStack(alignment:.leading,spacing:4) {
@@ -615,7 +621,7 @@ struct PhoneSetup: View {
         }
     }
 
-    private func primary(_ text:String, action:@escaping ()->Void) -> some View {
+    private func primary(_ text:LocalizedStringKey, action:@escaping ()->Void) -> some View {
         Button(action:action) {
             Text(text).font(.headline).frame(maxWidth:.infinity,minHeight:56)
                 .foregroundStyle(.white).background(Color(red:0.14,green:0.35,blue:0.88),in:RoundedRectangle(cornerRadius:20))
@@ -949,16 +955,16 @@ struct PhoneSetup: View {
                     journey.record(.blocked(model.pairingAttempt?.phase == .starting ? .advertisingTimeout : .pairingTimeout))
                     if model.pairingAttempt?.canRetryPairing == true { stage = .expired; return }
                     fail(model.pairingAttempt?.phase == .starting
-                         ? "SkyPhone couldn’t start pairing. Check Wi-Fi and Local Network access, then try again."
-                         : "Pairing timed out. Retry pairing, then select \(model.pairingHostName) again in Developer Mode.",pair:true)
+                         ? String(localized: "SkyPhone couldn’t start pairing. Check Wi-Fi and Local Network access, then try again.")
+                         : String(localized: "Pairing timed out. Retry pairing, then select \(model.pairingHostName) again in Developer Mode."),pair:true)
                 case .connectionLost, .secureConnectionFailed:
                     journey.record(.blocked(model.pairingAttempt?.failure == .connectionLost ? .connectionLost : .secureConnectionFailed))
-                    fail("The connection closed before pairing finished. Keep Wi-Fi on and select \(model.pairingHostName) again.",pair:true)
+                    fail(String(localized: "The connection closed before pairing finished. Keep Wi-Fi on and select \(model.pairingHostName) again."),pair:true)
                 case .incorrectCode:
                     journey.record(.blocked(.incorrectCode))
-                    fail("Pairing wasn’t approved. Select \(model.pairingHostName) again and approve the request.",pair:true)
+                    fail(String(localized: "Pairing wasn’t approved. Select \(model.pairingHostName) again and approve the request."),pair:true)
                 default:
-                    explain("Pairing didn’t finish. Retry pairing and select \(model.pairingHostName) again in Developer Mode.",pair:true)
+                    explain(String(localized: "Pairing didn’t finish. Retry pairing and select \(model.pairingHostName) again in Developer Mode."),pair:true)
                 }
                 return
             }
@@ -1030,20 +1036,22 @@ struct PhoneSetup: View {
         if failure == nil, let check = phoneCheck, check != .discovery {
             if justPaired { model.pairingFailed(.connectionFailed) }
             journey.record(.blocked(check.failure))
-            fail(check.rawValue + " timed out. " + check.recovery, settings:true)
+            fail(String(localized: "\(check.title) timed out. \(check.recovery)"), settings:true)
             if model.hasSession || model.connecting { await model.stop() }
             return
         }
         if model.hasSession || model.connecting { await model.stop() }
         guard !Task.isCancelled else { return }
-        let disclosure = "SkyPhone downloads Apple’s developer image (21 MB) from GitHub or jsDelivr, verifies it, and sends device identifiers to Apple for signing. If an old image is registered but no longer mounted, SkyPhone replaces it."
+        let disclosure = String(localized: "SkyPhone downloads Apple’s developer image (21 MB) from GitHub or jsDelivr, verifies it, and sends device identifiers to Apple for signing. If an old image is registered but no longer mounted, SkyPhone replaces it.")
         // Discovery precedes connect(), which resets lastFailure. An earlier
         // attempt's transport error cannot explain this discovery timeout.
         if phoneCheck == .discovery {
             if justPaired { model.pairingFailed(.connectionFailed) }
             journey.record(.blocked(source.discoveryFailure))
-            let hint = source == .saved ? "If you removed SkyPhone in Developer Mode, tap Pair again. Otherwise, check Wi-Fi and Local Network access and try again." : PhoneCheck.discovery.recovery
-            fail("SkyPhone couldn’t find your paired iPhone. " + hint, settings:true)
+            let hint = source == .saved
+                ? String(localized: "If you removed SkyPhone in Developer Mode, tap Pair again. Otherwise, check Wi-Fi and Local Network access and try again.")
+                : PhoneCheck.discovery.recovery
+            fail(String(localized: "SkyPhone couldn’t find your paired iPhone. \(hint)"), settings:true)
             return
         }
         if let step = preparationStep,
@@ -1059,8 +1067,8 @@ struct PhoneSetup: View {
             journey.record(.blocked(failure == .developerImageIncompatible ? .imageIncompatible : .imageRequired))
             missingImage = selected
             let reason = failure == .developerImageIncompatible
-                ? "SkyPhone couldn’t start screen and touch control. Tap Prepare iPhone to check for an existing image first."
-                : "Prepare “" + selected.name + "” for screen and touch control."
+                ? String(localized: "SkyPhone couldn’t start screen and touch control. Tap Prepare iPhone to check for an existing image first.")
+                : String(localized: "Prepare “\(selected.name)” for screen and touch control.")
             fail(reason + " " + disclosure)
             return
         }
@@ -1107,7 +1115,7 @@ struct PhoneSetup: View {
         case .developerImageUnavailable,.developerImageIncompatible:
             fail("Your pairing is saved. Reopen Phone control and tap Reconnect to check this iPhone’s developer image.")
         case .needsPairing,.pairingTimedOut,.pairingRejected,.incorrectPairingCode,.corruptPairingRecord,.peerAuthenticationFailed:
-            fail("Start pairing again. Select \(model.pairingHostName) in Developer Mode and approve the request.",pair:true)
+            fail(String(localized: "Start pairing again. Select \(model.pairingHostName) in Developer Mode and approve the request."),pair:true)
         case .decoderFailed,.mediaStalled: fail("Hold this iPhone upright, unlock it and try again.")
         default: fail(fallback,settings:settings,pair:pair)
         }

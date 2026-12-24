@@ -84,31 +84,31 @@ enum ControlIssue: String, Codable, Sendable {
 
     var title: String {
         switch self {
-        case .screen: "Waiting for the screen"
-        case .touch: "Waiting for touch control"
-        case .orientation: "Rotate your iPhone"
-        case .safety: "Checking this action"
-        case .silent: "No sound detected"
-        case .muted: "Paused · Mic muted"
-        case .interrupted: "Paused · Audio interrupted"
-        case .disconnected: "Phone disconnected"
-        case .service: "Connection lost"
-        case .confirmation: "Confirmation needed"
+        case .screen: String(localized: "Waiting for the screen")
+        case .touch: String(localized: "Waiting for touch control")
+        case .orientation: String(localized: "Rotate your iPhone")
+        case .safety: String(localized: "Checking this action")
+        case .silent: String(localized: "No sound detected")
+        case .muted: String(localized: "Paused · Mic muted")
+        case .interrupted: String(localized: "Paused · Audio interrupted")
+        case .disconnected: String(localized: "Phone disconnected")
+        case .service: String(localized: "Connection lost")
+        case .confirmation: String(localized: "Confirmation needed")
         }
     }
 
     var hint: String {
         switch self {
-        case .screen: "Unlock your iPhone and keep the screen on."
-        case .touch: "If control doesn’t return, reconnect in SkyPhone."
-        case .orientation: "Hold your iPhone upright to continue."
-        case .safety: "Wait for the check to finish."
-        case .silent: "Check your microphone and audio input."
-        case .muted: "Open SkyPhone to unmute and resume."
-        case .interrupted: "Resume in SkyPhone when your audio is available."
-        case .disconnected: "Open SkyPhone to reconnect this iPhone."
-        case .service: "Check your network and start another session."
-        case .confirmation: "Review the action on your iPhone before continuing."
+        case .screen: String(localized: "Unlock your iPhone and keep the screen on.")
+        case .touch: String(localized: "If control doesn’t return, reconnect in SkyPhone.")
+        case .orientation: String(localized: "Hold your iPhone upright to continue.")
+        case .safety: String(localized: "Wait for the check to finish.")
+        case .silent: String(localized: "Check your microphone and audio input.")
+        case .muted: String(localized: "Open SkyPhone to unmute and resume.")
+        case .interrupted: String(localized: "Resume in SkyPhone when your audio is available.")
+        case .disconnected: String(localized: "Open SkyPhone to reconnect this iPhone.")
+        case .service: String(localized: "Check your network and start another session.")
+        case .confirmation: String(localized: "Review the action on your iPhone before continuing.")
         }
     }
 }

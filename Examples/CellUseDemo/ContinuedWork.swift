@@ -122,7 +122,7 @@ final class ContinuedWork {
             return
         }
         let request = BGContinuedProcessingTaskRequest(identifier: id,
-            title: "cell-use", subtitle: "Checking 60 screen images")
+            title: String(localized: "cell-use"), subtitle: String(localized: "Checking 60 screen images"))
         request.strategy = .fail
         timeout = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(10)) } catch { return }
@@ -152,7 +152,9 @@ final class ContinuedWork {
         snapshot.inputPlan = plan
         snapshot.requiresSelectedInput = true
         task.progress.totalUnitCount = Int64(progress.totalUnits)
-        task.updateTitle("cell-use", subtitle: plan == "twoTapSequence" ? "60 images plus a two-tap sequence" : "60 images plus a delayed tap and after-image")
+        task.updateTitle(String(localized: "cell-use"), subtitle: plan == "twoTapSequence"
+            ? String(localized: "60 images plus a two-tap sequence")
+            : String(localized: "60 images plus a delayed tap and after-image"))
         return true
     }
 
@@ -179,7 +181,7 @@ final class ContinuedWork {
         snapshot.resolvedAgentDecisions = agentProgress.resolvedDecisions
         snapshot.agentRunnerCompleted = agentProgress.runnerCompleted
         publishProgress(task, completed: agentProgress.completedUnits, total: agentProgress.totalUnits)
-        task.updateTitle("cell-use", subtitle: "Images \(min(agentProgress.completedImages, agentProgress.targetImages))/60; decisions \(agentProgress.resolvedDecisions)/4")
+        task.updateTitle(String(localized: "cell-use"), subtitle: String(localized: "Images \(min(agentProgress.completedImages, agentProgress.targetImages))/60; decisions \(agentProgress.resolvedDecisions)/4"))
     }
 
     private func publishProgress(_ task: BGContinuedProcessingTask, completed: Int, total: Int) {
@@ -204,8 +206,11 @@ final class ContinuedWork {
         snapshot.completedImages = progress.completedImages
         snapshot.selectedInputFinished = progress.selectedInputFinished
         publishProgress(task, completed: progress.completedUnits, total: progress.totalUnits)
-        let detail = progress.requiresSelectedInput ? "\(snapshot.completedImages) images; input plan \(progress.selectedInputFinished ? "captured" : "pending")" : "Checked \(snapshot.completedImages) of 60 images"
-        task.updateTitle("cell-use", subtitle: detail)
+        let plan = progress.selectedInputFinished ? String(localized: "captured") : String(localized: "pending")
+        let detail = progress.requiresSelectedInput
+            ? String(localized: "\(snapshot.completedImages) images; input plan \(plan)")
+            : String(localized: "Checked \(snapshot.completedImages) of 60 images")
+        task.updateTitle(String(localized: "cell-use"), subtitle: detail)
         return progress.complete
     }
 

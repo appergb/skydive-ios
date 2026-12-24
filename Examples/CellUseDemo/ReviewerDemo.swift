@@ -85,7 +85,7 @@ private struct ReviewerPhoneCheck: View {
                         .disabled(model.testing)
                     Text("Keep this page in view and let the app tap the target.")
                         .font(.footnote).foregroundStyle(.secondary)
-                    Text(model.message).accessibilityIdentifier("reviewer.phoneResult")
+                    Text(LocalizedStringKey(model.message)).accessibilityIdentifier("reviewer.phoneResult")
                 } else {
                     Text("Follow Phone setup to connect this iPhone, then return here.")
                     Button("Open phone setup", action: openSetup).buttonStyle(.borderedProminent)

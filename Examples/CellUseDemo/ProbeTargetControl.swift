@@ -76,11 +76,11 @@ struct ProbeTargetButton: UIViewRepresentable {
             button.imageView?.contentMode = .scaleAspectFit
             button.contentHorizontalAlignment = .fill
             button.contentVerticalAlignment = .fill
-            button.accessibilityLabel = "SkyPhone logo"
+            button.accessibilityLabel = String(localized: "SkyPhone logo")
             return
         }
         var configuration = UIButton.Configuration.filled()
-        configuration.title = activated ? "Activation observed" : "Test target"
+        configuration.title = activated ? String(localized: "Activation observed") : String(localized: "Test target")
         configuration.image = UIImage(systemName: "scope")
         configuration.imagePadding = 8
         configuration.buttonSize = .large
